@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-// Optional: paste your free Web3Forms access key here (https://web3forms.com/)
-// or set PUBLIC_WEB3FORMS_KEY in Cloudflare Workers / .env to receive instant emails at juliastroud.ux@gmail.com.
-// If left empty, submitting opens a clean pre-filled email draft via mailto:.
-const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY || '';
+// Public Web3Forms routing key (delivers form submissions to juliastroud.ux@gmail.com;
+// can also be overridden via PUBLIC_WEB3FORMS_KEY in Cloudflare Build Variables).
+const WEB3FORMS_KEY =
+  import.meta.env.PUBLIC_WEB3FORMS_KEY || 'bc96ff9d-8ee4-42a6-b3b5-a7ed221b9001';
 ---
 
 <BaseLayout
@@ -142,6 +142,7 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY || '';
         e.preventDefault();
         const key = form.getAttribute('data-web3forms-key') || '';
         const fd = new FormData(form);
+        if (fd.get('botcheck')) return;
         const first = String(fd.get('first_name') || '').trim();
         const last = String(fd.get('last_name') || '').trim();
         const email = String(fd.get('email') || '').trim();
