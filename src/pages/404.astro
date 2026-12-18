@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page Not Found — Research by Julia" description="The page you requested could not be found.">
+  <section class="not-found">
+    <div class="container container--narrow">
+      <span class="eyebrow">404 · Not Found</span>
+      <h1>We couldn’t find that page.</h1>
+      <p>
+        The link may have moved or been archived. Head back to the portfolio to explore case
+        studies, research articles, and interactive artifacts.
+      </p>
+      <div class="nf-actions">
+        <a href="/" class="btn-petal btn-petal--forest">Back to Portfolio</a>
+        <a href="/articles" class="btn-petal btn-petal--outline">Browse Articles</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: clamp(5rem, 10vw, 8rem) 0;
+    background: var(--stone-light);
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .not-found p {
+    color: var(--ink-secondary);
+    max-width: 54ch;
+    margin-bottom: 1.75rem;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+</style>

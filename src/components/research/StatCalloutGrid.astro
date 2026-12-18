@@ -1,0 +1,69 @@
+---
+export interface StatItem {
+  value: string;
+  title: string;
+  description: string;
+}
+
+export interface Props {
+  items: StatItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="stat-grid" style={`--cols: ${Math.min(items.length, 3)};`}>
+  {items.map((item, idx) => (
+    <div class="stat-card glow-card" data-reveal style={`--reveal-delay: ${idx * 90}ms;`}>
+      <div class="stat-num" data-countup={item.value}>{item.value}</div>
+      <div class="stat-title">{item.title}</div>
+      <p class="stat-desc">{item.description}</p>
+    </div>
+  ))}
+</div>
+
+<style>
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    gap: 1.1rem;
+    margin: 1.75rem 0 2rem;
+  }
+
+  .stat-card {
+    background: var(--pine-dark);
+    color: var(--mint-soft);
+    border: 1px solid var(--pine-border);
+    border-radius: var(--radius-md);
+    padding: 1.35rem 1.45rem;
+  }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.35rem;
+    font-weight: 600;
+    color: var(--mint);
+    line-height: 1.05;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-title {
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--white);
+    margin-bottom: 0.45rem;
+  }
+
+  .stat-desc {
+    margin: 0;
+    font-size: 0.89rem;
+    line-height: 1.55;
+    color: var(--mint-muted);
+  }
+
+  @media (max-width: 640px) {
+    .stat-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

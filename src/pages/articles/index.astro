@@ -1,0 +1,321 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const articles = (await getCollection('articles')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const allCategories = [...new Set(articles.flatMap((a) => a.data.categories))];
+
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout
+  title="Articles & UX Research Resources — Research by Julia"
+  description="Practical UX research tutorials, interview question banks, usability testing templates, and best practices by Julia Stroud."
+  ogImage="/images/28-scott-graham-5fNmWej4tAA-unsplash.jpg"
+>
+  <section class="articles-hero">
+    <div class="container articles-hero-grid">
+      <div class="articles-hero-copy">
+        <span class="eyebrow eyebrow--mint">Articles & Templates</span>
+        <h1>UX Research Tutorials & Resources</h1>
+        <p>
+          Hi friends! This is where I collect my thoughts, tutorials, interview guides, and
+          practical UXR goodness. Enjoy!
+        </p>
+      </div>
+      <div class="articles-hero-media">
+        <img
+          src="/images/28-scott-graham-5fNmWej4tAA-unsplash.jpg"
+          alt="UX research planning notes and workspace"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="articles-list-section">
+    <div class="container">
+      <!-- Filter Pills -->
+      <div class="filter-bar" role="group" aria-label="Filter articles by category">
+        <button type="button" class="filter-btn active" data-cat="all">All ({articles.length})</button>
+        {allCategories.map((cat) => (
+          <button type="button" class="filter-btn" data-cat={cat}>{cat}</button>
+        ))}
+      </div>
+
+      <div class="articles-grid" id="articles-grid">
+        {articles.map((post, idx) => (
+          <article
+            class="article-card"
+            data-categories={JSON.stringify(post.data.categories)}
+            data-reveal
+            style={`--reveal-delay: ${Math.min(idx * 70, 210)}ms;`}
+          >
+            <div class="article-thumb">
+              <img src={post.data.coverImage} alt={post.data.title} loading="lazy" />
+            </div>
+            <div class="article-body">
+              <div class="article-meta">
+                <time datetime={post.data.pubDate.toISOString()}>{fmtDate(post.data.pubDate)}</time>
+                {post.data.categories.length > 0 && (
+                  <span class="meta-cats">· {post.data.categories.join(', ')}</span>
+                )}
+              </div>
+              <h2>
+                <a href={`/articles/${post.id}`} class="article-card-link">
+                  <span class="article-title-underline">{post.data.title}</span>
+                </a>
+              </h2>
+              <p>{post.data.description}</p>
+              <span class="read-more" aria-hidden="true">
+                Read Article <span class="cta-arrow">→</span>
+              </span>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.article-card');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-cat');
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        cards.forEach((card) => {
+          const cats = JSON.parse(card.getAttribute('data-categories') || '[]');
+          card.hidden = cat !== 'all' && !cats.includes(cat);
+        });
+      });
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .articles-hero {
+    background: linear-gradient(135deg, #0D1A12 0%, #1E4D3D 100%);
+    color: var(--white);
+    padding: clamp(3rem, 6vw, 4.5rem) 0;
+  }
+
+  .articles-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .articles-hero-copy h1 {
+    color: var(--white);
+    margin-bottom: 0.85rem;
+  }
+
+  .articles-hero-copy p {
+    color: var(--mint-soft);
+    font-size: 1.08rem;
+    line-height: 1.65;
+    margin: 0;
+    max-width: 52ch;
+  }
+
+  .articles-hero-media {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: var(--shadow-dark);
+    aspect-ratio: 16 / 10;
+  }
+
+  .articles-hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .articles-list-section {
+    background: var(--page-bg);
+    padding: clamp(3rem, 5vw, 4.5rem) 0 5rem;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .filter-btn {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--stone-border);
+    background: var(--stone-light);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: all 0.16s var(--ease);
+  }
+
+  .filter-btn:hover {
+    border-color: var(--forest);
+    color: var(--forest-deep);
+  }
+
+  .filter-btn.active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--white);
+  }
+
+  .articles-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2.25rem;
+  }
+
+  .article-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 1.5rem;
+    border: 1.5px solid var(--stone);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    cursor: pointer;
+    transition: background-color 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.24s var(--ease), transform 0.22s var(--ease);
+  }
+
+  .article-card[hidden] {
+    display: none;
+  }
+
+  .article-card:hover,
+  .article-card:focus-within {
+    background: #E4F2EA;
+    border-color: var(--mint);
+    box-shadow: 0 12px 30px rgba(13, 26, 18, 0.08);
+    transform: translateY(-2px);
+  }
+
+  .article-card:focus-within {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+  }
+
+  .article-thumb {
+    display: block;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: var(--stone-light);
+    border: 1px solid var(--stone-border);
+  }
+
+  .article-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.38s var(--ease);
+  }
+
+  .article-card:hover .article-thumb img {
+    transform: scale(1.035);
+  }
+
+  .article-meta {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--forest);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.55rem;
+  }
+
+  .meta-cats {
+    color: var(--ink-muted);
+  }
+
+  .article-body h2 {
+    font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+    margin-bottom: 0.55rem;
+  }
+
+  .article-card-link {
+    color: var(--ink);
+    text-decoration: none;
+    outline: none;
+  }
+
+  .article-card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radius-lg);
+  }
+
+  .article-title-underline {
+    background-image: linear-gradient(var(--mint), var(--mint));
+    background-size: 0% 2px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    padding-bottom: 2px;
+    transition: background-size 0.26s var(--ease), color 0.2s var(--ease);
+  }
+
+  .article-card:hover .article-title-underline,
+  .article-card:focus-within .article-title-underline {
+    background-size: 100% 2px;
+    color: var(--forest-deep);
+  }
+
+  .article-body p {
+    color: var(--ink-secondary);
+    font-size: 0.97rem;
+    margin-bottom: 1rem;
+  }
+
+  .read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--forest);
+    padding: 0.38rem 0.85rem;
+    margin-left: -0.85rem;
+    border-radius: var(--radius-petal);
+    transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  }
+
+  .cta-arrow {
+    display: inline-block;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .article-card:hover .read-more,
+  .article-card:focus-within .read-more {
+    background: var(--forest);
+    color: var(--white);
+  }
+
+  .article-card:hover .cta-arrow,
+  .article-card:focus-within .cta-arrow {
+    transform: translateX(5px);
+  }
+
+  @media (max-width: 820px) {
+    .articles-hero-grid,
+    .article-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

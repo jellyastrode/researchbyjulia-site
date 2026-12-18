@@ -1,0 +1,60 @@
+---
+export interface Props {
+  quote: string;
+  attribution?: string;
+  tone?: 'light' | 'dark';
+}
+
+const { quote, attribution, tone = 'light' } = Astro.props;
+---
+
+<figure class={`pull-quote pull-quote--${tone}${tone === 'dark' ? ' glow-card' : ''}`}>
+  <blockquote>“{quote}”</blockquote>
+  {attribution && <figcaption>— {attribution}</figcaption>}
+</figure>
+
+<style>
+  .pull-quote {
+    margin: 2rem 0;
+    padding: 1.5rem 1.75rem;
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--forest);
+    background: var(--stone-light);
+  }
+
+  .pull-quote--dark {
+    background: var(--pine-surface);
+    border-left-color: var(--mint);
+    border-top: 1px solid var(--pine-border);
+    border-right: 1px solid var(--pine-border);
+    border-bottom: 1px solid var(--pine-border);
+  }
+
+  .pull-quote blockquote {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.2vw, 1.58rem);
+    font-style: italic;
+    line-height: 1.42;
+    color: var(--pine-dark);
+  }
+
+  .pull-quote--dark blockquote {
+    color: var(--white);
+  }
+
+  .pull-quote figcaption {
+    margin-top: 0.85rem;
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .pull-quote--dark figcaption {
+    color: var(--mint-muted);
+  }
+</style>

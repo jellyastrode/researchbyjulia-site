@@ -1,0 +1,114 @@
+---
+export interface Phase {
+  step: string;
+  title: string;
+  body: string;
+  detail?: string;
+}
+
+export interface Props {
+  phases: Phase[];
+  theme?: 'dark' | 'light';
+}
+
+const { phases, theme = 'dark' } = Astro.props;
+---
+
+<div class={`phase-stack phase-stack--${theme}`}>
+  {phases.map((p, idx) => (
+    <div
+      class={theme === 'dark' ? 'phase-card glow-card' : 'phase-card'}
+      data-reveal
+      style={`--reveal-delay: ${idx * 85}ms;`}
+    >
+      <div class="phase-header">
+        <span class="phase-step">{p.step}</span>
+        <h3 class="phase-title">{p.title}</h3>
+      </div>
+      <p class="phase-body">{p.body}</p>
+      {p.detail && <p class="phase-detail">{p.detail}</p>}
+    </div>
+  ))}
+</div>
+
+<style>
+  .phase-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 1.75rem 0 2.25rem;
+  }
+
+  .phase-card {
+    border-radius: var(--radius-md);
+    padding: 1.45rem 1.6rem;
+    border: 1px solid var(--pine-border);
+    background: var(--pine-dark);
+    color: var(--mint-soft);
+  }
+
+  .phase-stack--light .phase-card {
+    background: var(--stone-light);
+    border-color: var(--stone-border);
+    color: var(--ink);
+  }
+
+  .phase-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .phase-step {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(82, 183, 136, 0.16);
+    color: var(--mint);
+    border: 1px solid rgba(82, 183, 136, 0.35);
+  }
+
+  .phase-stack--light .phase-step {
+    background: rgba(46, 107, 86, 0.1);
+    color: var(--forest-deep);
+    border-color: rgba(46, 107, 86, 0.25);
+  }
+
+  .phase-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .phase-stack--light .phase-title {
+    color: var(--pine-dark);
+  }
+
+  .phase-body {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.68;
+    opacity: 0.93;
+  }
+
+  .phase-detail {
+    margin: 0.75rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--mint-muted);
+  }
+
+  .phase-stack--light .phase-detail {
+    border-top-color: var(--stone-border);
+    color: var(--ink-secondary);
+  }
+</style>

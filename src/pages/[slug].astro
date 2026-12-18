@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import CaseStudyLayout from '../layouts/CaseStudyLayout.astro';
+
+export async function getStaticPaths() {
+  const studies = (await getCollection('case-studies')).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+
+  return studies.map((entry, idx) => {
+    const next = studies[(idx + 1) % studies.length];
+    return {
+      params: { slug: entry.data.slug },
+      props: {
+        entry,
+        nextStudy: {
+          slug: next.data.slug,
+          title: next.data.cardTitle,
+          company: next.data.company,
+        },
+      },
+    };
+  });
+}
+
+const { entry, nextStudy } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<CaseStudyLayout
+  title={entry.data.title}
+  subtitle={entry.data.subtitle}
+  company={entry.data.company}
+  role={entry.data.role}
+  methods={entry.data.methods}
+  stakeholders={entry.data.stakeholders}
+  duration={entry.data.duration}
+  kpis={entry.data.kpis}
+  sections={entry.data.sections}
+  heroImage={entry.data.heroImage}
+  nextStudy={nextStudy}
+>
+  <Content />
+</CaseStudyLayout>

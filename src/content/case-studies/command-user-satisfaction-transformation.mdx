@@ -1,0 +1,148 @@
+---
+order: 4
+slug: "command-user-satisfaction-transformation"
+title: "Transforming User Satisfaction with Google's HEART Framework"
+cardTitle: "Transforming User Satisfaction"
+subtitle: "Launching Keller Williams' first systematic CSAT and qualitative feedback program — shifting company strategy from feature velocity to stability and doubling top satisfaction scores."
+cardSummary: "Improving UX through a deep understanding of user satisfaction and product experiences."
+company: "Keller Williams (Command)"
+role: "Lead User Researcher"
+methods:
+  - "Google HEART Framework"
+  - "In-App CSAT Surveys (1k–5k / app)"
+  - "Qualitative Coding (200–300 / app)"
+  - "User Testing & Workshops"
+stakeholders: "Executive leadership; Product, Design, and Data & Analytics teams"
+duration: "4 weeks to stand up program; 1-year longitudinal measurement"
+thumbnail: "/images/29-H-survey-example.jpg"
+heroImage: "/images/22-Agent_Command_Day.png"
+kpis:
+  - value: "26%→57%"
+    label: "5/5 satisfaction ratings more than doubled on Opportunities app"
+  - value: "1k–5k"
+    label: "In-app survey responses collected per Command applet"
+  - value: "Exec Pivot"
+    label: "Paused new feature releases for months to fix stability & UX"
+  - value: "200–300"
+    label: "Qualitative verbatims coded per app to map score drivers"
+sections:
+  - id: "context"
+    label: "Background & Problem"
+  - id: "strategy"
+    label: "HEART Strategy & Methods"
+  - id: "analysis"
+    label: "Qual + Quant Analysis"
+  - id: "impact"
+    label: "Outcomes & 1-Year Lift"
+---
+
+import ArtifactFigure from '../../components/research/ArtifactFigure.astro';
+import StatCalloutGrid from '../../components/research/StatCalloutGrid.astro';
+import PullQuote from '../../components/research/PullQuote.astro';
+
+<span class="eyebrow">Background & Problem</span>
+
+<h2 id="context">Tackling accumulated UX and technical debt</h2>
+
+Keller Williams (KW) is a leading global real estate franchise that was roughly five years into transitioning from a traditional brokerage into a real estate technology company. Its flagship platform, **Command**, helps real estate agents and their teams run their daily business — managing client databases, automated task workflows, marketing, lead generation, and goal tracking ([Explore Command](https://technology.kw.com/agent-experience/)).
+
+**The Problem:** After years of shipping new features as fast as possible to stand up the platform, technical and UX debt had accumulated across apps. Agent frustrations surfaced loudly in forums and meetings, yet KW had **no systematic way to measure or compare UX health** across products in the ecosystem.
+
+### Objectives
+- Quantify baseline user satisfaction for every core applet inside Command.
+- Identify the specific pain points and themes driving low scores in each app.
+- Guide product roadmaps toward the highest-leverage improvements in agent satisfaction.
+
+---
+
+<span class="eyebrow">HEART Strategy & Methods</span>
+
+<h2 id="strategy">Standing up Happiness measurement at scale</h2>
+
+To establish a holistic, repeatable UX analytics foundation, I introduced **Google's HEART framework** (*Happiness, Engagement, Adoption, Retention, Task Success*) across Command's major applets, owning the design and launch of the **Happiness** measurement system in partnership with Data & Analytics and Engineering.
+
+Because agent focus is critical, I kept the in-app intercept ultra-lightweight: a single **1–5 satisfaction rating** paired with one **open-ended follow-up question**, triggered randomly across users until we gathered **1,000–5,000 responses per app**.
+
+<ArtifactFigure
+  src="/images/19-H-survey-example.jpg"
+  alt="Lightweight in-app 1-5 Happiness survey intercept shown to Keller Williams agents"
+  caption="Lightweight 1–5 in-app rating with an open-ended follow-up designed to minimize disruption to agents' workflows."
+/>
+
+---
+
+<span class="eyebrow">Qual + Quant Analysis</span>
+
+<h2 id="analysis">Connecting satisfaction scores to root-cause themes</h2>
+
+First, I compared both mean ratings and full **1–5 rating distributions** across applets to locate where user frustration was concentrated. Next, because KW agents were deeply invested in the platform, response rates on the open-ended prompt were unusually high — allowing me to code **200–300 qualitative comments per app**.
+
+<ArtifactFigure
+  src="/images/31-sample-sizes.jpg"
+  alt="Chart showing large quantitative and qualitative sample sizes collected across Command apps"
+  caption="High agent engagement yielded 1,000–5,000 quantitative ratings and hundreds of rich open-ended comments per app."
+/>
+
+I categorized qualitative feedback into three clear diagnostic buckets:
+- **Feature Requests:** Agents directly or indirectly asking for new capabilities.
+- **Usability:** Comments describing difficulty, complexity, or workflow inefficiency.
+- **Stability:** Freezing, crashing, bugs, error messages, and slow load times.
+
+Crucially, I then **cross-tabulated qualitative themes against quantitative 1–5 ratings**. Agents citing **stability or usability issues** gave dramatically lower satisfaction scores than agents submitting feature requests.
+
+<ArtifactFigure
+  src="/images/15-app-scores-edited.jpg"
+  alt="Comparative chart of Command applet satisfaction scores and comment theme distributions"
+  caption="Cross-referencing theme distributions with satisfaction ratings revealed each app's exact strengths and weaknesses."
+/>
+
+---
+
+<span class="eyebrow">Outcomes & 1-Year Lift</span>
+
+<h2 id="impact">Pausing new features — and doubling 5/5 satisfaction</h2>
+
+The central finding flipped KW's roadmap priorities completely: to move user satisfaction, teams had to sequence work in a strict order — **1) Stability, 2) Usability, and only then 3) New Features.**
+
+<ArtifactFigure
+  src="/images/01-H-score-slide.jpg"
+  alt="Executive readout slide demonstrating that stability and usability drove low satisfaction far more than missing features"
+  caption="Executive readout demonstrating why fixing stability and usability had to precede building additional features."
+/>
+
+<PullQuote
+  tone="dark"
+  quote="After presenting these findings to executive leadership, KW made the decision to pause all new feature development for several months so every team could focus solely on stabilizing and improving the existing product."
+/>
+
+This gave engineering and product teams — many of whom had advocated for stabilization for years — the empirical evidence needed to win executive backing.
+
+### Deep-Dive Follow-Up: Opportunities App
+Following the baseline survey, I led follow-up user testing and internal workshops on **Opportunities** (Command's mission-critical lead and deal-tracking app), merging qualitative testing findings with the coded survey themes to shape a targeted improvement roadmap.
+
+<ArtifactFigure
+  src="/images/02-opps-themes.jpg"
+  alt="Quantified qualitative theme breakdown for the Opportunities app"
+  caption="Quantified qualitative theme breakdown guiding the Opportunities app improvement roadmap."
+/>
+
+<StatCalloutGrid
+  items={[
+    {
+      value: "26% → 57%",
+      title: "5/5 ratings more than doubled",
+      description: "Measured one year after launching the HEART baseline and executing the stability + usability roadmap on Opportunities."
+    },
+    {
+      value: "Ongoing Cadence",
+      title: "Institutionalized UX measurement",
+      description: "Established a recurring cross-product measurement practice and strengthened executive advocacy for UXR and product analytics."
+    }
+  ]}
+/>
+
+<ArtifactFigure
+  src="/images/20-csat-comparison.jpg"
+  alt="Before-and-after CSAT distribution chart showing 5/5 ratings rising from 26% to 57%"
+  caption="One-year follow-up measurement showing the sharp upward shift in overall rating distribution — with 5/5 scores jumping from 26% to 57%."
+/>

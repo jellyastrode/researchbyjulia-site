@@ -1,0 +1,475 @@
+/* ==========================================================================
+   Research by Julia — Editorial UXR Portfolio Design System
+   ========================================================================== */
+
+:root {
+  /* Core Brand Palette */
+  --forest: #2E6B56;
+  --forest-deep: #1E4D3D;
+  --forest-hover: #245745;
+  --pine-dark: #0D1A12;
+  --pine-surface: #132218;
+  --pine-border: #1E3628;
+  --mint: #52B788;
+  --mint-soft: #E8F5EE;
+  --mint-muted: #9CC5AE;
+
+  /* Editorial Surfaces (Soft Botanical Sage Canvas — previous white/stone: #FFFFFF / #E1DFD9 / #F6F5F1 / #D5D2C9) */
+  --page-bg: #F1F7F4;
+  --stone: #E1EFE8;
+  --stone-light: #EBF5F0;
+  --stone-border: #C8DFD3;
+  --white: #FFFFFF;
+  --black: #0B0F0D;
+  --ink: #1B2420;
+  --ink-secondary: #3E4F47;
+  --ink-muted: #5A6B62;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Layout */
+  --max-width: 1180px;
+  --reading-width: 740px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-petal: 14px 2px 14px 2px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 10px rgba(13, 26, 18, 0.06);
+  --shadow-md: 0 10px 30px rgba(13, 26, 18, 0.10);
+  --shadow-dark: 0 14px 44px rgba(0, 0, 0, 0.35);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--page-bg);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.03rem;
+  line-height: 1.72;
+  color: var(--ink);
+  background-color: var(--page-bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--forest);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.18s var(--ease), opacity 0.18s var(--ease);
+}
+
+a:hover {
+  color: var(--forest-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  background: var(--pine-dark);
+  color: var(--white);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  z-index: 9999;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Typography Hierarchy */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0 0 0.6em;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 500;
+}
+
+h2 {
+  font-size: clamp(1.9rem, 3.6vw, 2.85rem);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 600;
+}
+
+h4 {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+p {
+  margin: 0 0 1.25em;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--forest);
+  font-weight: 500;
+  display: inline-block;
+  margin-bottom: 0.65rem;
+}
+
+.eyebrow--mint {
+  color: var(--mint);
+}
+
+/* Containers */
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.container--narrow {
+  max-width: 820px;
+}
+
+/* Signature Petal CTA Button */
+.btn-petal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 0.72rem 1.45rem;
+  border-radius: var(--radius-petal);
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.btn-petal:hover {
+  transform: translateY(-2px);
+}
+
+.btn-petal:active {
+  transform: translateY(0);
+}
+
+.btn-petal .btn-arrow {
+  display: inline-block;
+  transition: transform 0.2s var(--ease);
+}
+
+.btn-petal:hover .btn-arrow {
+  transform: translateX(4px);
+}
+
+.btn-petal:hover .btn-arrow--down {
+  transform: translateY(3px);
+}
+
+.btn-petal--white {
+  background: var(--white);
+  color: var(--forest-deep);
+  border-color: var(--white);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+.btn-petal--white:hover {
+  background: var(--mint-soft);
+  border-color: var(--mint);
+  color: var(--pine-dark);
+  box-shadow: 0 8px 24px rgba(82, 183, 136, 0.32);
+}
+
+.btn-petal--forest {
+  background: var(--forest);
+  color: var(--white);
+  border-color: var(--forest);
+  box-shadow: 0 2px 8px rgba(46, 107, 86, 0.18);
+}
+
+.btn-petal--forest:hover {
+  background: var(--forest-deep);
+  border-color: var(--mint);
+  color: var(--white);
+  box-shadow: 0 8px 24px rgba(46, 107, 86, 0.34);
+}
+
+.btn-petal--outline {
+  background: transparent;
+  color: var(--forest);
+  border-color: var(--forest);
+}
+
+.btn-petal--outline:hover {
+  background: var(--forest);
+  color: var(--white);
+  box-shadow: 0 8px 20px rgba(46, 107, 86, 0.24);
+}
+
+.btn-petal--ghost-light {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.btn-petal--ghost-light:hover {
+  background: rgba(82, 183, 136, 0.2);
+  border-color: var(--mint);
+  color: var(--white);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+/* Method Pills */
+.method-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.method-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--stone-light);
+  color: var(--forest-deep);
+  border: 1px solid var(--stone-border);
+}
+
+.method-pill--dark {
+  background: rgba(82, 183, 136, 0.12);
+  color: var(--mint-soft);
+  border-color: rgba(82, 183, 136, 0.28);
+}
+
+/* Editorial Prose (Case Studies & Articles) */
+.prose {
+  font-size: 1.04rem;
+  line-height: 1.78;
+  color: var(--ink);
+}
+
+.prose h2 {
+  margin-top: 2.6rem;
+  margin-bottom: 0.75rem;
+  padding-top: 0.5rem;
+  scroll-margin-top: 96px;
+}
+
+.prose h3 {
+  margin-top: 1.9rem;
+  margin-bottom: 0.6rem;
+  scroll-margin-top: 96px;
+}
+
+.prose h4 {
+  margin-top: 1.4rem;
+  margin-bottom: 0.45rem;
+  color: var(--forest-deep);
+}
+
+.prose ul, .prose ol {
+  margin: 0 0 1.4rem;
+  padding-left: 1.45rem;
+}
+
+.prose li {
+  margin-bottom: 0.55rem;
+}
+
+.prose li::marker {
+  color: var(--forest);
+}
+
+.prose strong {
+  color: var(--pine-dark);
+  font-weight: 600;
+}
+
+.prose hr {
+  border: none;
+  border-top: 1px solid var(--stone-border);
+  margin: 2.5rem 0;
+}
+
+.prose blockquote {
+  margin: 1.8rem 0;
+  padding: 1.15rem 1.4rem;
+  border-left: 3px solid var(--forest);
+  background: var(--stone-light);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.45;
+  color: var(--pine-dark);
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose .article-figure {
+  margin: 2rem 0;
+}
+
+.prose .article-figure img {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--stone-border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Soft Cursor-Tracking Radial Glow for Dark Editorial Cards */
+.glow-card {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.24s var(--ease), transform 0.24s var(--ease);
+}
+
+.glow-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, -200px) var(--my, -200px),
+    rgba(82, 183, 136, 0.16),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.28s var(--ease);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.glow-card:hover {
+  border-color: rgba(82, 183, 136, 0.55) !important;
+}
+
+.glow-card:hover::before {
+  opacity: 1;
+}
+
+.glow-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Restrained Scroll-Reveal Slide-In */
+html.js-reveal [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+html.js-reveal [data-reveal] {
+  transition:
+    opacity 0.58s var(--ease),
+    transform 0.58s var(--ease),
+    background-color 0.24s var(--ease),
+    border-color 0.24s var(--ease),
+    box-shadow 0.26s var(--ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js-reveal [data-reveal].is-visible {
+  transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js-reveal [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Custom Editorial Scrollbar (Light Green Accent) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--mint-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mint);
+  border-radius: 999px;
+  border: 2px solid var(--mint-soft);
+  transition: background-color 0.18s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3DA374;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--forest);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mint) var(--mint-soft);
+  }
+}

@@ -1,0 +1,601 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import SignalFieldCanvas from '../components/SignalFieldCanvas.astro';
+
+export interface KPI {
+  value: string;
+  label: string;
+}
+
+export interface SectionLink {
+  id: string;
+  label: string;
+}
+
+export interface Props {
+  title: string;
+  subtitle: string;
+  company: string;
+  role: string;
+  methods: string[];
+  stakeholders: string;
+  duration: string;
+  kpis: KPI[];
+  sections: SectionLink[];
+  heroImage?: string;
+  nextStudy?: { slug: string; title: string; company: string };
+}
+
+const {
+  title,
+  subtitle,
+  company,
+  role,
+  methods,
+  stakeholders,
+  duration,
+  kpis,
+  sections,
+  heroImage,
+  nextStudy,
+} = Astro.props;
+---
+
+<BaseLayout title={`${title} — Research by Julia`} description={subtitle} ogImage={heroImage} showReadingProgress={true}>
+  <!-- Editorial Hero -->
+  <section class="cs-hero" id="cs-hero">
+    {heroImage && (
+      <div class="cs-hero-bg" style={`background-image: url(${heroImage});`} aria-hidden="true"></div>
+    )}
+    <div class="cs-hero-ambient" aria-hidden="true"></div>
+    <SignalFieldCanvas density={52} />
+    <div class="container cs-hero-inner">
+      <div class="cs-hero-top">
+        <a href="/#case-studies" class="back-link">← All Case Studies</a>
+        <button type="button" class="motion-toggle" id="motion-toggle" aria-pressed="false">
+          Pause ambient motion
+        </button>
+      </div>
+      <span class="eyebrow eyebrow--mint">{company} · Case Study</span>
+      <h1 class="cs-title">{title}</h1>
+      <p class="cs-subtitle">{subtitle}</p>
+      <ul class="method-pills">
+        {methods.map((m) => (
+          <li class="method-pill method-pill--dark">{m}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Scannable Dark KPI Impact Strip -->
+  <section class="kpi-band" aria-label="Headline outcomes">
+    <div class="container">
+      <div class="kpi-grid" style={`--kpi-cols: ${Math.min(kpis.length, 4)};`}>
+        {kpis.map((item, idx) => (
+          <div class="kpi-card glow-card" data-reveal style={`--reveal-delay: ${idx * 80}ms;`}>
+            <div class="kpi-value" data-countup={item.value}>{item.value}</div>
+            <div class="kpi-label">{item.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Metadata Strip -->
+  <section class="meta-band" aria-label="Project metadata">
+    <div class="container">
+      <dl class="meta-grid">
+        <div class="meta-item">
+          <dt>My Role</dt>
+          <dd>{role}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Methods</dt>
+          <dd>{methods.join(', ')}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Stakeholders</dt>
+          <dd>{stakeholders}</dd>
+        </div>
+        <div class="meta-item">
+          <dt>Duration</dt>
+          <dd>{duration}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Two-Column Editorial Reading Layout -->
+  <div class="container cs-body-wrap">
+    <aside class="cs-toc" aria-label="On this page">
+      <div class="cs-toc-sticky">
+        <div class="toc-heading">On This Page</div>
+        <ol class="toc-list">
+          {sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`} class="toc-link" data-section={s.id}>{s.label}</a>
+            </li>
+          ))}
+        </ol>
+        <div class="toc-divider"></div>
+        <a href="/s/Julia-Stroud-Resume-2026.pdf" class="toc-util" target="_blank" rel="noopener noreferrer">
+          Download Resume PDF ↗
+        </a>
+        <a href="/about#contact" class="toc-util">
+          Get in touch →
+        </a>
+      </div>
+    </aside>
+
+    <article class="prose cs-article">
+      <slot />
+
+      <div class="cs-signoff">
+        <span>Julia Stroud, M.S.</span>
+        <a href="/#case-studies">← Back to Portfolio</a>
+      </div>
+    </article>
+  </div>
+
+  <!-- Next Case Study Banner -->
+  {nextStudy && (
+    <section class="next-study-band">
+      <div class="container">
+        <a href={`/${nextStudy.slug}`} class="next-study-card glow-card">
+          <div>
+            <span class="eyebrow eyebrow--mint">Next Case Study · {nextStudy.company}</span>
+            <h2 class="next-study-title">{nextStudy.title}</h2>
+          </div>
+          <span class="next-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+  )}
+
+  <!-- Accessible Image Lightbox Modal -->
+  <dialog id="artifact-lightbox" class="lightbox-dialog" aria-label="Expanded research artifact">
+    <div class="lightbox-inner">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close expanded image">
+        ✕ Close
+      </button>
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </dialog>
+
+  <script is:inline>
+    // Ambient motion toggle
+    const hero = document.getElementById('cs-hero');
+    const toggle = document.getElementById('motion-toggle');
+    if (hero && toggle) {
+      toggle.addEventListener('click', () => {
+        const paused = hero.classList.toggle('motion-paused');
+        toggle.setAttribute('aria-pressed', String(paused));
+        toggle.textContent = paused ? 'Resume ambient motion' : 'Pause ambient motion';
+      });
+    }
+
+    // Active section highlighting in sticky TOC
+    const tocLinks = document.querySelectorAll('.toc-link');
+    const sectionEls = [...tocLinks]
+      .map((a) => document.getElementById(a.getAttribute('data-section')))
+      .filter(Boolean);
+
+    if (sectionEls.length > 0 && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              tocLinks.forEach((l) => l.classList.remove('active'));
+              const active = document.querySelector(`.toc-link[data-section="${entry.target.id}"]`);
+              if (active) active.classList.add('active');
+            }
+          }
+        },
+        { rootMargin: '-20% 0px -65% 0px', threshold: 0 }
+      );
+      sectionEls.forEach((el) => obs.observe(el));
+    }
+
+    // Click-to-zoom lightbox for research artifacts
+    const dialog = document.getElementById('artifact-lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const lbCap = document.getElementById('lightbox-caption');
+    const lbClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('[data-lightbox-src]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        if (!dialog || !lbImg || !lbCap) return;
+        lbImg.src = trigger.getAttribute('data-lightbox-src') || '';
+        lbImg.alt = trigger.getAttribute('data-lightbox-alt') || '';
+        lbCap.textContent = trigger.getAttribute('data-lightbox-caption') || '';
+        dialog.showModal();
+      });
+    });
+
+    if (lbClose && dialog) {
+      lbClose.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    }
+  </script>
+
+  <style>
+    .cs-hero {
+      position: relative;
+      background: linear-gradient(135deg, #0D1A12 0%, #193C2D 52%, #245745 100%);
+      color: var(--white);
+      padding: clamp(3rem, 6vw, 4.75rem) 0 clamp(2.75rem, 5vw, 4rem);
+      overflow: hidden;
+    }
+
+    .cs-hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.16;
+      filter: blur(2px) saturate(0.75);
+      pointer-events: none;
+    }
+
+    .cs-hero-ambient {
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 22% 30%, rgba(82, 183, 136, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 78% 65%, rgba(43, 168, 154, 0.18) 0%, transparent 48%);
+      animation: ambientDrift 18s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .cs-hero.motion-paused .cs-hero-ambient {
+      animation-play-state: paused;
+    }
+
+    @keyframes ambientDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(3%, -3%) scale(1.06); }
+    }
+
+    .cs-hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+    }
+
+    .cs-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--mint-soft);
+      text-decoration: none;
+      opacity: 0.85;
+    }
+
+    .back-link:hover {
+      color: var(--white);
+      opacity: 1;
+    }
+
+    .motion-toggle {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: rgba(232, 245, 238, 0.75);
+      background: rgba(13, 26, 18, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      cursor: pointer;
+    }
+
+    .motion-toggle:hover {
+      color: var(--white);
+      border-color: var(--mint);
+    }
+
+    .cs-title {
+      color: var(--white);
+      font-size: clamp(2.3rem, 4.8vw, 3.65rem);
+      margin-bottom: 0.85rem;
+      max-width: 18ch;
+    }
+
+    .cs-subtitle {
+      font-size: clamp(1.05rem, 1.8vw, 1.24rem);
+      color: var(--mint-soft);
+      line-height: 1.55;
+      max-width: 66ch;
+      margin-bottom: 1.5rem;
+      opacity: 0.94;
+    }
+
+    /* Dark KPI Band */
+    .kpi-band {
+      background: var(--pine-dark);
+      border-top: 1px solid var(--pine-border);
+      border-bottom: 1px solid var(--pine-border);
+      padding: 1.85rem 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--kpi-cols, 4), minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .kpi-card {
+      background: var(--pine-surface);
+      border: 1px solid var(--pine-border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3vw, 2.45rem);
+      font-weight: 600;
+      color: var(--mint);
+      line-height: 1.08;
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-label {
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--mint-soft);
+      opacity: 0.88;
+    }
+
+    /* Metadata Band */
+    .meta-band {
+      background: var(--stone-light);
+      border-bottom: 1px solid var(--stone-border);
+      padding: 1.5rem 0;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.25rem 1.75rem;
+      margin: 0;
+    }
+
+    .meta-item dt {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--forest);
+      margin-bottom: 0.3rem;
+    }
+
+    .meta-item dd {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    /* Reading Layout */
+    .cs-body-wrap {
+      display: grid;
+      grid-template-columns: 220px minmax(0, var(--reading-width));
+      gap: clamp(2rem, 5vw, 4.5rem);
+      padding-top: 3rem;
+      padding-bottom: 4.5rem;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .cs-toc {
+      align-self: stretch;
+    }
+
+    .cs-toc-sticky {
+      position: sticky;
+      top: 96px;
+    }
+
+    .toc-heading {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      margin-bottom: 0.8rem;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-left: 2px solid var(--stone);
+    }
+
+    .toc-link {
+      display: block;
+      padding: 0.42rem 0 0.42rem 0.95rem;
+      margin-left: -2px;
+      border-left: 2px solid transparent;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: all 0.16s var(--ease);
+    }
+
+    .toc-link:hover {
+      color: var(--forest);
+    }
+
+    .toc-link.active {
+      color: var(--forest-deep);
+      font-weight: 600;
+      border-left-color: var(--forest);
+    }
+
+    .toc-divider {
+      height: 1px;
+      background: var(--stone);
+      margin: 1.35rem 0 1rem;
+    }
+
+    .toc-util {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--forest);
+      text-decoration: none;
+      margin-bottom: 0.45rem;
+      font-weight: 500;
+    }
+
+    .toc-util:hover {
+      text-decoration: underline;
+    }
+
+    .cs-signoff {
+      margin-top: 3.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--stone-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .cs-signoff a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    /* Next Study */
+    .next-study-band {
+      background: var(--pine-dark);
+      padding: 3rem 0;
+    }
+
+    .next-study-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding: 2rem 2.25rem;
+      background: var(--pine-surface);
+      border: 1px solid var(--pine-border);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+
+    .next-study-card:hover {
+      border-color: var(--mint);
+      transform: translateY(-2px);
+    }
+
+    .next-study-title {
+      color: var(--white);
+      margin: 0;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+    }
+
+    .next-arrow {
+      font-size: 2rem;
+      color: var(--mint);
+      flex-shrink: 0;
+    }
+
+    /* Lightbox */
+    .lightbox-dialog {
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--pine-dark);
+      color: var(--white);
+      padding: 0;
+      max-width: min(94vw, 1140px);
+      max-height: 92vh;
+      overflow: hidden;
+      box-shadow: var(--shadow-dark);
+    }
+
+    .lightbox-dialog::backdrop {
+      background: rgba(8, 16, 11, 0.82);
+      backdrop-filter: blur(4px);
+    }
+
+    .lightbox-inner {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .lightbox-close {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .lightbox-close:hover {
+      border-color: var(--mint);
+      color: var(--mint);
+    }
+
+    .lightbox-inner img {
+      max-height: 68vh;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      margin: 0 auto;
+      border-radius: var(--radius-sm);
+    }
+
+    .lightbox-caption {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--mint-soft);
+      text-align: center;
+      max-width: 70ch;
+      align-self: center;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cs-body-wrap {
+        grid-template-columns: 1fr;
+        padding-top: 2rem;
+      }
+      .cs-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid,
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</BaseLayout>

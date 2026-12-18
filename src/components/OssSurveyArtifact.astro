@@ -1,0 +1,625 @@
+---
+// Ported verbatim from Julia's 2024 State of Open Source Survey interactive artifact (powered by her Cloudflare Worker)
+---
+
+<style is:global>
+:root {
+  --forest-black: #0D1A12;
+  --forest-surface: #132218;
+  --forest-border: #1E3628;
+  --emerald-deep: #2D6A4F;
+  --emerald: #52B788;
+  --teal: #2BA89A;
+  --gold: #C9A84C;
+  --text-light: #E8F5EE;
+  --text-muted: #7BA892;
+  --text-dim: #4A6B58;
+  --danger: #E07070;
+  --warning: #D4956A;
+  --bar-1:#52B788; --bar-2:#2BA89A; --bar-3:#2D6A4F;
+  --bar-4:#C9A84C; --bar-5:#D4956A; --bar-6:#E07070; --bar-7:#4A6B58;
+}
+body.cb-safe {
+  --bar-1:#44AA99; --bar-2:#88CCEE; --bar-3:#117733;
+  --bar-4:#DDCC77; --bar-5:#CC6677; --bar-6:#AA4499; --bar-7:#888888;
+}
+.oss-root, .oss-root * { box-sizing: border-box; }
+
+
+
+/* ── ROOT WRAPPER ── */
+.oss-root{background:#0D1A12;color:var(--text-light);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.55;border-radius:12px;overflow:hidden;border:1px solid #1E3628;box-shadow:0 8px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3);}
+
+/* ── HEADER ── */
+.app-header{background:var(--forest-surface);border-bottom:1px solid var(--forest-border);padding:18px 24px 0;}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;gap:16px;flex-wrap:wrap;}
+.header-title-block h1{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:500;line-height:1.1;color:#E8F5EE !important;}
+.subtitle{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.12em;margin-top:3px;font-weight:500;}
+.meta-table{display:grid;grid-template-columns:repeat(4,auto);border:1px solid var(--forest-border);border-radius:6px;overflow:hidden;flex-shrink:0;}
+.meta-cell{padding:7px 12px;border-right:1px solid var(--forest-border);}
+.meta-cell:last-child{border-right:none;}
+.meta-label{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;font-weight:500;}
+.meta-value{font-family:'DM Mono',monospace;font-size:12px;color:var(--emerald);font-weight:500;}
+
+/* ── TAB NAV ── */
+.tab-nav-wrap{position:relative;z-index:1;background:var(--forest-surface);border-bottom:1px solid var(--forest-border);}
+.tab-nav{display:flex;align-items:center;justify-content:space-between;overflow-x:auto;scrollbar-width:none;}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btns{display:flex;flex-shrink:0;}
+.tab-btn{background:none;border:none;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;transition:color .18s;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;-webkit-appearance:none;position:relative;}
+.tab-btn:hover{color:var(--text-muted);}
+.tab-btn.active{color:var(--emerald);}.tab-btn.active::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--emerald);display:block;}
+.cb-toggle{background:none;border:1px solid var(--forest-border);border-radius:5px;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:500;padding:5px 10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;white-space:nowrap;margin-right:8px;flex-shrink:0;}
+.cb-toggle:hover{border-color:var(--text-dim);color:var(--text-muted);}
+.cb-toggle.active{border-color:#88CCEE;color:#88CCEE;background:rgba(136,204,238,.08);}
+.cb-dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim);transition:background .2s;flex-shrink:0;}
+.cb-toggle.active .cb-dot{background:#88CCEE;}
+
+/* ── BODY ── */
+.app-body{padding:20px 24px;max-width:1100px;margin:0 auto;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* ── SECTION LABEL ── */
+.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);font-weight:500;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--forest-border);display:flex;align-items:center;gap:7px;}
+.section-label::before{content:'';display:inline-block;width:4px;height:4px;background:var(--emerald);border-radius:50%;}
+
+/* ── GRID ── */
+.section-row{display:grid;gap:12px;margin-bottom:14px;}
+.two-col{grid-template-columns:1fr 1fr;}
+.main-side{grid-template-columns:2fr 1fr;}
+
+/* ── CARDS ── */
+.chart-card{background:var(--forest-surface);border:1px solid var(--forest-border);border-radius:8px;padding:14px;}
+.chart-card-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:500;color:var(--text-light);margin-bottom:8px;}
+.insight-callout{background:rgba(201,168,76,.08);border-left:2px solid var(--gold);padding:6px 10px;border-radius:0 4px 4px 0;font-size:11.5px;color:var(--text-muted);line-height:1.5;margin-bottom:10px;}
+.insight-callout strong{color:var(--gold);font-weight:500;}
+
+/* ── HEADLINES ── */
+.headlines-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.headline-card{background:var(--forest-surface);border:1px solid var(--forest-border);border-radius:8px;padding:10px 12px;position:relative;overflow:hidden;}
+.headline-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--emerald);}
+.headline-card.gold::before{background:var(--gold);}
+.headline-card.warn::before{background:var(--warning);}
+.headline-stat{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--emerald);line-height:1;margin-bottom:6px;}
+.headline-card.gold .headline-stat{color:var(--gold);}
+.headline-card.warn .headline-stat{color:var(--warning);}
+.headline-label{font-size:12px;color:var(--text-light);font-weight:500;margin-bottom:4px;}
+.headline-insight{font-size:11px;color:var(--text-muted);line-height:1.45;font-style:italic;}
+
+/* ── BAR CHARTS ── */
+.bar-chart{display:flex;flex-direction:column;gap:7px;}
+.bar-row{display:grid;grid-template-columns:160px 1fr 40px;align-items:center;gap:8px;}
+.bar-row.narrow{grid-template-columns:110px 1fr 40px;}
+.bar-label{font-size:11px;color:var(--text-muted);text-align:right;line-height:1.3;}
+.bar-track{height:18px;background:rgba(30,54,40,.5);border-radius:2px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;transition:width .6s ease;}
+.lollipop-chart{display:flex;flex-direction:column;gap:6px;}.lp-row{display:grid;grid-template-columns:170px 1fr 40px;align-items:center;gap:8px;}.lp-label{font-size:11px;color:var(--text-muted);text-align:right;line-height:1.3;}.lp-track{position:relative;height:14px;display:flex;align-items:center;}.lp-line{position:absolute;left:0;right:0;height:1.5px;background:rgba(30,54,40,.5);border-radius:1px;}.lp-fill{position:absolute;left:0;height:1.5px;border-radius:1px;}.lp-dot{position:absolute;width:9px;height:9px;border-radius:50%;transform:translateX(-50%);border:2px solid var(--forest-surface);}.lp-pct{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted);text-align:right;}
+.c1{background:var(--bar-1);}.c2{background:var(--bar-2);}.c3{background:var(--bar-3);}
+.c4{background:var(--bar-4);}.c5{background:var(--bar-5);}.c6{background:var(--bar-6);}.c7{background:var(--bar-7);}
+
+/* ── DONUT ── */
+.donut-wrap{display:flex;align-items:center;gap:18px;margin:4px 0 12px;}
+.donut-legend{display:flex;flex-direction:column;gap:6px;flex:1;}
+.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-muted);}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.legend-pct{font-family:'DM Mono',monospace;color:var(--text-light);font-size:11px;margin-left:auto;}
+
+/* ── STACKED ── */
+.stacked-row{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:10px;margin-bottom:5px;}
+.stacked-label{font-size:11px;color:var(--text-muted);text-align:right;}
+.stacked-track{height:20px;display:flex;border-radius:2px;overflow:hidden;gap:1px;}
+.stacked-seg{height:100%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:9px;color:rgba(255,255,255,.78);overflow:hidden;white-space:nowrap;}
+
+/* ── TOGGLE ── */
+.crosstab-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.toggle-group{display:flex;gap:3px;background:var(--forest-black);border:1px solid var(--forest-border);border-radius:5px;padding:3px;}
+.toggle-btn{background:none;border:none;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:10px;padding:4px 10px;border-radius:3px;cursor:pointer;transition:all .15s;font-weight:500;white-space:nowrap;}
+.toggle-btn.active{background:var(--forest-border);color:var(--emerald);}
+.crosstab-view{display:none;}
+.crosstab-view.active{display:block;}
+
+/* ── HEATMAP ── */
+.heatmap-table{width:100%;border-collapse:collapse;}
+.heatmap-table th{font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.07em;padding:5px 6px;text-align:center;font-weight:500;}
+.heatmap-table th:first-child{text-align:left;}
+.heatmap-table td{padding:3px 5px;text-align:center;}
+.heatmap-table td:first-child{text-align:left;color:var(--text-muted);font-size:11px;padding-right:10px;white-space:nowrap;}
+.heat-cell{display:inline-block;width:100%;padding:4px 3px;border-radius:3px;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;}
+
+/* ── TAGS ── */
+.tag{display:inline-block;background:rgba(45,106,79,.25);border:1px solid rgba(82,183,136,.2);color:var(--emerald);font-size:9px;padding:2px 7px;border-radius:20px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;}
+
+/* ── CHAT ── */
+.chat-container{display:grid;grid-template-columns:1fr 260px;gap:16px;height:440px;}
+.chat-main{display:flex;flex-direction:column;background:var(--forest-surface);border:1px solid var(--forest-border);border-radius:8px;overflow:hidden;}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
+.chat-messages::-webkit-scrollbar{width:3px;}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--forest-border);border-radius:2px;}
+.message{display:flex;gap:8px;align-items:flex-start;}
+.message.user{flex-direction:row-reverse;}
+.msg-avatar{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.msg-avatar.ai{background:var(--emerald-deep);color:var(--text-light);}
+.msg-avatar.user-av{background:var(--forest-border);color:var(--text-muted);}
+.msg-bubble{max-width:83%;padding:8px 12px;border-radius:7px;font-size:12px;line-height:1.55;}
+.message.ai .msg-bubble{background:var(--forest-black);color:var(--text-light);border:1px solid var(--forest-border);}
+.message.user .msg-bubble{background:var(--emerald-deep);color:var(--text-light);}
+.chat-input-area{padding:11px 14px;border-top:1px solid var(--forest-border);display:flex;gap:8px;}
+.chat-input{flex:1;background:var(--forest-black);border:1px solid var(--forest-border);border-radius:5px;color:var(--text-light);font-family:'DM Sans',sans-serif;font-size:12px;padding:8px 12px;resize:none;outline:none;transition:border-color .15s;}
+.chat-input:focus{border-color:var(--emerald-deep);}
+.chat-input::placeholder{color:var(--text-dim);}
+.chat-send{background:var(--emerald-deep);border:none;border-radius:5px;color:var(--text-light);cursor:pointer;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;transition:background .15s;}
+.chat-send:hover{background:var(--emerald);}
+.chat-send:disabled{opacity:.5;cursor:not-allowed;}
+.sidebar-card{background:var(--forest-surface);border:1px solid var(--forest-border);border-radius:7px;padding:13px;margin-bottom:10px;}
+.sidebar-card-title{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);font-weight:500;margin-bottom:8px;}
+.suggested-q{background:var(--forest-black);border:1px solid var(--forest-border);border-radius:4px;padding:6px 9px;font-size:11px;color:var(--text-muted);cursor:pointer;margin-bottom:5px;line-height:1.4;transition:all .15s;}
+.suggested-q:hover{border-color:var(--emerald-deep);color:var(--text-light);}
+.dot-pulse{display:inline-flex;gap:3px;align-items:center;}
+.dot-pulse span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--emerald);animation:pulse 1.2s infinite;}
+.dot-pulse span:nth-child(2){animation-delay:.2s;}
+.dot-pulse span:nth-child(3){animation-delay:.4s;}
+@keyframes pulse{0%,60%,100%{opacity:.3;transform:scale(.8)}30%{opacity:1;transform:scale(1)}}
+
+/* ── MOBILE ── */
+@media (max-width: 700px) {
+  .app-header{padding:14px 16px 0;}
+  .app-
+  .header-top{flex-direction:column;gap:10px;}
+  .meta-table{grid-template-columns:repeat(2,1fr);}
+  .meta-cell:nth-child(2){border-right:none;}
+  .meta-cell:nth-child(3){border-top:1px solid var(--forest-border);}
+  .meta-cell:nth-child(4){border-top:1px solid var(--forest-border);border-right:none;}
+  .headlines-grid{grid-template-columns:1fr;}
+  .two-col{grid-template-columns:1fr 1fr;}
+  .main-side{grid-template-columns:1fr;}
+  .bar-row{grid-template-columns:110px 1fr 36px;}
+  .bar-row.narrow{grid-template-columns:90px 1fr 36px;}
+  .chat-container{grid-template-columns:1fr;height:auto;}
+  .chat-main{height:360px;}
+  .chat-sidebar{display:none;}
+  .stacked-row{grid-template-columns:100px 1fr;}
+  .tab-btn{padding:8px 10px;font-size:10px;}
+}
+@media (max-width: 480px) {
+  .two-col{grid-template-columns:1fr;}
+  .headlines-grid{grid-template-columns:1fr;}
+}
+.oss-root ::-webkit-scrollbar{width:4px;}
+.oss-root ::-webkit-scrollbar-track{background:var(--forest-black);}
+.oss-root ::-webkit-scrollbar-thumb{background:var(--forest-border);border-radius:3px;}
+</style>
+
+<div class="oss-root">
+
+<!-- ══ HEADER ══ -->
+<div class="app-header">
+  <div class="header-top">
+    <div class="header-title-block">
+      <div class="subtitle">UX Research Analysis · Open Source Survey</div>
+      <h1>Findings from the 2024 State of Open Source Survey</h1>
+    </div>
+    <div class="meta-table">
+      <div class="meta-cell"><div class="meta-label">Responses</div><div class="meta-value">2,046</div></div>
+      <div class="meta-cell"><div class="meta-label">Fielded</div><div class="meta-value">Oct–Nov '23</div></div>
+      <div class="meta-cell"><div class="meta-label">Published</div><div class="meta-value">2024</div></div>
+      <div class="meta-cell"><div class="meta-label">Source</div><div class="meta-value">Perforce / OpenLogic</div></div>
+    </div>
+  </div>
+
+<!-- ══ STICKY TAB NAV ══ -->
+<div class="tab-nav-wrap">
+  <div class="tab-nav">
+    <div class="tab-btns">
+      <button class="tab-btn active" onclick="switchTab(this,'overview')">Overview</button>
+      <button class="tab-btn" onclick="switchTab(this,'segments')">User Segments</button>
+      <button class="tab-btn" onclick="switchTab(this,'painpoints')">Pain Points</button>
+      <button class="tab-btn" onclick="switchTab(this,'crosstabs')">Cross-Tab Analysis</button>
+      <button class="tab-btn" onclick="switchTab(this,'chat')">AI Chat</button>
+    </div>
+    <button class="cb-toggle" id="cbToggle" onclick="toggleCB(this)" title="Switch to colorblind-safe palette">
+      <span class="cb-dot"></span>Colorblind-safe
+    </button>
+  </div>
+</div>
+
+<div class="app-body">
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<div id="tab-overview" class="tab-panel active">
+
+  <div class="section-label">Key headline findings</div>
+  <div class="headlines-grid">
+    <div class="headline-card">
+      <div class="headline-stat">95%</div>
+      <div class="headline-label">Maintained or grew OSS usage</div>
+      <div class="headline-insight">Open source adoption is no longer a trend — it's a baseline. Only 5% reduced use, concentrated almost entirely in early-stage startups.</div>
+    </div>
+    <div class="headline-card gold">
+      <div class="headline-stat">33%</div>
+      <div class="headline-label">Said usage increased <em>significantly</em></div>
+      <div class="headline-insight">One in three organizations made intentional expansions to their OSS footprint, even amid economic headwinds.</div>
+    </div>
+    <div class="headline-card warn">
+      <div class="headline-stat">#1</div>
+      <div class="headline-label">Cost reduction — top driver, up from #9 in 2022</div>
+      <div class="headline-insight">Economic pressure reshapes even deeply technical decisions. Cost overtook velocity and innovation in a single year.</div>
+    </div>
+  </div>
+
+  <div class="section-row two-col">
+    <div class="chart-card">
+      <div class="chart-card-title">OSS usage change over the past year</div>
+      <div class="insight-callout"><strong>Insight:</strong> The 5% who reduced OSS are disproportionately early-stage startups — resource constraints, not strategic rejection. 39% of enterprises with 5,000+ employees reported a significant increase.</div>
+      <div class="donut-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#132218" stroke-width="18"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#C9A84C" stroke-width="18" stroke-dasharray="176 88" stroke-dashoffset="66" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#52B788" stroke-width="18" stroke-dasharray="143 121" stroke-dashoffset="-110" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#2BA89A" stroke-width="18" stroke-dasharray="180 84" stroke-dashoffset="-253" transform="rotate(-90 55 55)"/>
+          <circle cx="55" cy="55" r="42" fill="none" stroke="#4A6B58" stroke-width="18" stroke-dasharray="28 236" stroke-dashoffset="-433" transform="rotate(-90 55 55)"/>
+          <text x="55" y="51" text-anchor="middle" fill="#E8F5EE" font-family="Cormorant Garamond" font-size="18" font-weight="400">95%</text>
+          <text x="55" y="63" text-anchor="middle" fill="#7BA892" font-family="DM Sans" font-size="8">grew/maintained</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#C9A84C"></div>Increased significantly<span class="legend-pct">33.5%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#52B788"></div>Increased<span class="legend-pct">27.0%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2BA89A"></div>Remained the same<span class="legend-pct">34.1%</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#4A6B58"></div>Reduced<span class="legend-pct">5.4%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-title">Why organizations choose OSS</div>
+      <div class="insight-callout"><strong>Insight:</strong> Cost reduction jumped from #9 in 2022 to #1 in 2023 — economic pressure reshaping even deeply technical decisions. Government orgs show the sharpest cost orientation at 51.5%, the highest of any industry.</div>
+      <div class="lollipop-chart">
+        <div class="lp-row"><span class="lp-label">No license cost / cost reduction</span><div class="lp-track"><div class="lp-line"></div><div class="lp-fill" style="width:100%;background:var(--bar-4);"></div><div class="lp-dot" style="left:100%;background:var(--bar-4);"></div></div><span class="lp-pct">36.6%</span></div>
+        <div class="lp-row"><span class="lp-label">Improve dev velocity</span><div class="lp-track"><div class="lp-line"></div><div class="lp-fill" style="width:84%;background:var(--bar-1);"></div><div class="lp-dot" style="left:84%;background:var(--bar-1);"></div></div><span class="lp-pct">30.7%</span></div>
+        <div class="lp-row"><span class="lp-label">Stable community support</span><div class="lp-track"><div class="lp-line"></div><div class="lp-fill" style="width:75%;background:var(--bar-2);"></div><div class="lp-dot" style="left:75%;background:var(--bar-2);"></div></div><span class="lp-pct">27.6%</span></div>
+        <div class="lp-row"><span class="lp-label">Access to latest innovations</span><div class="lp-track"><div class="lp-line"></div><div class="lp-fill" style="width:73%;background:var(--bar-2);"></div><div class="lp-dot" style="left:73%;background:var(--bar-2);"></div></div><span class="lp-pct">26.9%</span></div>
+        <div class="lp-row"><span class="lp-label">Reduce vendor lock-in</span><div class="lp-track"><div class="lp-line"></div><div class="lp-fill" style="width:58%;background:var(--bar-3);"></div><div class="lp-dot" style="left:58%;background:var(--bar-3);"></div></div><span class="lp-pct">21.3%</span></div>
+      </div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:8px;font-style:italic;">Top 5 of 12 reasons surveyed</div>
+    </div>
+  </div>
+
+</div><!-- /overview -->
+
+<!-- ══════════ SEGMENT EXPLORER ══════════ -->
+<div id="tab-segments" class="tab-panel">
+  <div class="section-label">Executive vs. practitioner perception gap</div>
+  <div class="section-row main-side">
+    <div class="chart-card">
+      <div class="chart-card-title">OSS awareness gap: C-Suite vs. hands-on roles</div>
+      <span class="tag" style="background:rgba(201,168,76,.15);border-color:rgba(201,168,76,.25);color:var(--gold);margin-bottom:10px;display:inline-block;">Key finding</span>
+      <div class="insight-callout"><strong>Insight:</strong> OSS adoption is routinely happening below executive visibility. This creates downstream misalignment in budgeting, risk tolerance, and open source policy — with direct implications for how developer tool vendors structure executive vs. practitioner conversations.</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">% saying OSS usage <em>increased</em> (any level)</div>
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">Developer / Engineer</span><div class="bar-track"><div class="bar-fill c1" style="width:100%"></div></div><span class="bar-pct">68.5%</span></div>
+        <div class="bar-row"><span class="bar-label">Architect</span><div class="bar-track"><div class="bar-fill c1" style="width:97%"></div></div><span class="bar-pct">66.1%</span></div>
+        <div class="bar-row"><span class="bar-label">System Administrator</span><div class="bar-track"><div class="bar-fill c2" style="width:91%"></div></div><span class="bar-pct">62.4%</span></div>
+        <div class="bar-row"><span class="bar-label">Manager / Director</span><div class="bar-track"><div class="bar-fill c4" style="width:77%"></div></div><span class="bar-pct">52.5%</span></div>
+        <div class="bar-row"><span class="bar-label">C-Suite</span><div class="bar-track"><div class="bar-fill c6" style="width:58%"></div></div><span class="bar-pct">40.0%</span></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;color:var(--text-dim);font-style:italic;">40% of C-Suite said usage "remained the same" — while 60%+ of engineers at those same companies reported increases.</div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Why this gap matters</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px;">
+        <div style="background:var(--forest-black);border:1px solid var(--forest-border);border-radius:5px;padding:11px;">
+          <div style="font-size:9px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:600;">Budget misalignment</div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.5;">Leaders who don't see OSS growth may underinvest in security tooling and compliance infrastructure that actual usage demands.</div>
+        </div>
+        <div style="background:var(--forest-black);border:1px solid var(--forest-border);border-radius:5px;padding:11px;">
+          <div style="font-size:9px;color:var(--warning);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:600;">Risk exposure</div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.5;">Untracked OSS is a compliance and security liability — especially under the EU Cyber Resilience Act.</div>
+        </div>
+        <div style="background:var(--forest-black);border:1px solid var(--forest-border);border-radius:5px;padding:11px;">
+          <div style="font-size:9px;color:var(--emerald);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;font-weight:600;">Product opportunity</div>
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.5;">Tools that surface OSS inventory to executives — not just engineers — address a genuine visibility gap this data reveals.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /segments -->
+
+
+<!-- ══════════ PAIN POINTS ══════════ -->
+<div id="tab-painpoints" class="tab-panel">
+  <div class="section-label">Support challenge severity</div>
+  <div class="section-row two-col">
+    <div class="chart-card">
+      <div class="chart-card-title">Top support challenges — overall</div>
+      <div class="insight-callout"><strong>Insight:</strong> Security tops every segment (44% "very challenging"). Patch currency at 70% signals that OSS release velocity is itself a burden — continuous updates create maintenance overhead most teams can't absorb proactively.</div>
+      <div class="bar-chart">
+        <div class="bar-row"><span class="bar-label">Security / compliance</span><div class="bar-track"><div class="bar-fill c6" style="width:100%"></div></div><span class="bar-pct">79%</span></div>
+        <div class="bar-row"><span class="bar-label">Staying current w/ patches</span><div class="bar-track"><div class="bar-fill c5" style="width:89%"></div></div><span class="bar-pct">70%</span></div>
+        <div class="bar-row"><span class="bar-label">EOL / outdated software</span><div class="bar-track"><div class="bar-fill c5" style="width:82%"></div></div><span class="bar-pct">65%</span></div>
+        <div class="bar-row"><span class="bar-label">Skills / talent gaps</span><div class="bar-track"><div class="bar-fill c4" style="width:78%"></div></div><span class="bar-pct">62%</span></div>
+        <div class="bar-row"><span class="bar-label">Lack of commercial support</span><div class="bar-track"><div class="bar-fill c2" style="width:71%"></div></div><span class="bar-pct">56%</span></div>
+        <div class="bar-row"><span class="bar-label">Integration complexity</span><div class="bar-track"><div class="bar-fill c2" style="width:66%"></div></div><span class="bar-pct">52%</span></div>
+        <div class="bar-row"><span class="bar-label">License compliance risk</span><div class="bar-track"><div class="bar-fill c3" style="width:60%"></div></div><span class="bar-pct">47%</span></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">Security challenge depth</div>
+      <div class="insight-callout"><strong>Insight:</strong> The EU Cyber Resilience Act (effective 2027) will require formal SBOM documentation for all software with OSS components. With 79% already challenged here, compliance mandates will intensify this pressure substantially.</div>
+      <div style="font-size:10px;color:var(--text-dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em;">How challenging is OSS security / compliance?</div>
+      <div class="stacked-row" style="grid-template-columns:70px 1fr;">
+        <div class="stacked-label" style="text-align:right;">All orgs</div>
+        <div class="stacked-track">
+          <div class="stacked-seg" style="width:44%;background:var(--bar-6);">Very 44%</div>
+          <div class="stacked-seg" style="width:35%;background:var(--bar-5);">Somewhat 35%</div>
+          <div class="stacked-seg" style="width:21%;background:var(--bar-3);">Not 21%</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;margin-bottom:14px;">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bar-6)"></div><span style="font-size:10px;color:var(--text-muted)">Very challenging (44%)</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bar-5)"></div><span style="font-size:10px;color:var(--text-muted)">Somewhat (35%)</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bar-3)"></div><span style="font-size:10px;color:var(--text-muted)">Not challenging (21%)</span></div>
+      </div>
+      <div style="background:rgba(224,112,112,.07);border:1px solid rgba(224,112,112,.2);border-radius:5px;padding:11px;">
+        <div style="font-size:9px;color:var(--danger);font-weight:600;margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em;">Regulatory pressure ahead</div>
+        <div style="font-size:11px;color:var(--text-muted);line-height:1.5;">EU Cyber Resilience Act (2027) requires SBOM documentation for all OSS-containing software. 79% of orgs already struggling means compliance mandates will significantly raise the stakes.</div>
+      </div>
+    </div>
+  </div>
+</div><!-- /painpoints -->
+
+<!-- ══════════ CROSS-TAB ANALYSIS ══════════ -->
+<div id="tab-crosstabs" class="tab-panel">
+
+  <div class="chart-card">
+    <div class="crosstab-header">
+      <div>
+        <div class="chart-card-title" style="margin-bottom:4px;" id="ct-main-title">Adoption motivators by segment</div>
+        <div style="font-size:10px;color:var(--text-dim);">Select an analysis below</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <select id="ct-select" onchange="switchCrosstabSelect(this.value)" style="background:var(--forest-black);border:1px solid var(--forest-border);border-radius:5px;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-size:11px;padding:5px 10px;cursor:pointer;outline:none;">
+          <option value="adoption">Adoption motivators by segment</option>
+          <option value="challenge">Challenge severity heatmap</option>
+        </select>
+        <div class="toggle-group" id="ct-toggles-adoption">
+          <button class="toggle-btn active" onclick="switchCrosstab(this,'seg','size')">By Org Size</button>
+          <button class="toggle-btn" onclick="switchCrosstab(this,'seg','industry')">By Industry</button>
+        </div>
+        <div class="toggle-group" id="ct-toggles-challenge" style="display:none;">
+          <button class="toggle-btn active" onclick="switchCrosstab(this,'pain','orgsize')">By Org Size</button>
+          <button class="toggle-btn" onclick="switchCrosstab(this,'pain','industry')">By Industry</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ct-adoption" class="ct-main-view">
+      <div id="seg-size" class="crosstab-view active">
+        <div class="insight-callout"><strong>Insight:</strong> Vendor lock-in reduction is significantly more important at enterprise scale (22% for 5,000+ vs. 15% for startups). Developer velocity dominates startup motivation.</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:8px;">Top adoption motivator mix by org size</div>
+        <div class="stacked-row"><div class="stacked-label">Early-stage startup</div><div class="stacked-track"><div class="stacked-seg" style="width:28%;background:var(--bar-4);">Cost 28%</div><div class="stacked-seg" style="width:35%;background:var(--bar-1);">Velocity 35%</div><div class="stacked-seg" style="width:22%;background:var(--bar-2);">Innovation</div><div class="stacked-seg" style="width:15%;background:var(--bar-3);">Lock-in</div></div></div>
+        <div class="stacked-row"><div class="stacked-label">Under 100</div><div class="stacked-track"><div class="stacked-seg" style="width:32%;background:var(--bar-4);">32%</div><div class="stacked-seg" style="width:31%;background:var(--bar-1);">31%</div><div class="stacked-seg" style="width:24%;background:var(--bar-2);">24%</div><div class="stacked-seg" style="width:13%;background:var(--bar-3);">13%</div></div></div>
+        <div class="stacked-row"><div class="stacked-label">100-499</div><div class="stacked-track"><div class="stacked-seg" style="width:36%;background:var(--bar-4);">36%</div><div class="stacked-seg" style="width:30%;background:var(--bar-1);">30%</div><div class="stacked-seg" style="width:20%;background:var(--bar-2);">20%</div><div class="stacked-seg" style="width:14%;background:var(--bar-3);">14%</div></div></div>
+        <div class="stacked-row"><div class="stacked-label">500-5,000</div><div class="stacked-track"><div class="stacked-seg" style="width:38%;background:var(--bar-4);">38%</div><div class="stacked-seg" style="width:29%;background:var(--bar-1);">29%</div><div class="stacked-seg" style="width:18%;background:var(--bar-2);">18%</div><div class="stacked-seg" style="width:15%;background:var(--bar-3);">15%</div></div></div>
+        <div class="stacked-row"><div class="stacked-label">5,000+</div><div class="stacked-track"><div class="stacked-seg" style="width:34%;background:var(--bar-4);">34%</div><div class="stacked-seg" style="width:28%;background:var(--bar-1);">28%</div><div class="stacked-seg" style="width:16%;background:var(--bar-2);">16%</div><div class="stacked-seg" style="width:22%;background:var(--bar-3);">Lock-in 22%</div></div></div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bar-4)"></div><span style="font-size:10px;color:var(--text-muted)">Cost</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bar-1)"></div><span style="font-size:10px;color:var(--text-muted)">Velocity</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bar-2)"></div><span style="font-size:10px;color:var(--text-muted)">Innovation</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bar-3)"></div><span style="font-size:10px;color:var(--text-muted)">Lock-in reduction</span></div>
+        </div>
+      </div>
+      <div id="seg-industry" class="crosstab-view">
+        <div class="insight-callout"><strong>Insight:</strong> Government's 51.5% cost-first orientation diverges sharply from tech (30.5%). Cost framing may substantially outperform feature framing in public sector sales motions.</div>
+        <div style="font-size:10px;color:var(--text-dim);margin-bottom:8px;">% citing "cost reduction" as #1 reason, by industry</div>
+        <div class="bar-chart">
+          <div class="bar-row"><span class="bar-label">Government / Public</span><div class="bar-track"><div class="bar-fill c4" style="width:100%"></div></div><span class="bar-pct">51.5%</span></div>
+          <div class="bar-row"><span class="bar-label">Nonprofit</span><div class="bar-track"><div class="bar-fill c4" style="width:90%"></div></div><span class="bar-pct">46.2%</span></div>
+          <div class="bar-row"><span class="bar-label">Education / Research</span><div class="bar-track"><div class="bar-fill c5" style="width:74%"></div></div><span class="bar-pct">38.0%</span></div>
+          <div class="bar-row"><span class="bar-label">Healthcare / Pharma</span><div class="bar-track"><div class="bar-fill c2" style="width:66%"></div></div><span class="bar-pct">34.0%</span></div>
+          <div class="bar-row"><span class="bar-label">Technology</span><div class="bar-track"><div class="bar-fill c1" style="width:59%"></div></div><span class="bar-pct">30.5%</span></div>
+          <div class="bar-row"><span class="bar-label">Banking / Finance</span><div class="bar-track"><div class="bar-fill c3" style="width:57%"></div></div><span class="bar-pct">29.5%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ct-challenge" class="ct-main-view" style="display:none;">
+      <div id="pain-orgsize" class="crosstab-view active">
+        <div class="insight-callout"><strong>Insight:</strong> Security challenge severity scales with org size. Startups feel EOL and patch burden more acutely, suggesting resource constraints rather than awareness gaps as their limiting factor.</div>
+        <table class="heatmap-table"><thead><tr><th>Challenge</th><th>Startup</th><th>&lt;100</th><th>100-499</th><th>500-5K</th><th>5K+</th></tr></thead><tbody id="hm-orgsize"></tbody></table>
+      </div>
+      <div id="pain-industry" class="crosstab-view">
+        <div class="insight-callout"><strong>Insight:</strong> Finance and healthcare show the highest security scores. Government scores high on EOL risk, likely reflecting legacy infrastructure that is difficult to retire.</div>
+        <table class="heatmap-table"><thead><tr><th>Challenge</th><th>Tech</th><th>Finance</th><th>Gov't</th><th>Health</th><th>Education</th></tr></thead><tbody id="hm-industry"></tbody></table>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /crosstabs -->
+
+<!-- ══════════ AI CHAT ══════════ -->
+<div id="tab-chat" class="tab-panel">
+  <div style="margin-bottom:14px;">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500;margin-bottom:4px;">Ask the data</div>
+    <div style="font-size:12px;color:var(--text-muted);">Powered by Claude (Anthropic). Ask about adoption trends, segment comparisons, challenge patterns, or strategic implications.</div>
+  </div>
+  <div class="chat-container">
+    <div class="chat-main">
+      <div class="chat-messages" id="chatMessages">
+        <div class="message ai">
+          <div class="msg-avatar ai">AI</div>
+          <div class="msg-bubble">Hello! I have full context on the 2024 State of Open Source survey (n=2,046, Oct–Nov 2023). Ask me anything about adoption trends, segment differences, or developer tools strategy.</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="chatInput" placeholder="Ask a question about the data..." rows="2" onkeydown="handleChatKey(event)"></textarea>
+        <button class="chat-send" id="chatSend" onclick="sendMessage()">Send →</button>
+      </div>
+    </div>
+    <div class="chat-sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">Suggested questions</div>
+        <div class="suggested-q" onclick="askSuggested(this)">Which industries are most challenged by OSS security?</div>
+        <div class="suggested-q" onclick="askSuggested(this)">How does OSS adoption differ between C-Suite and engineers?</div>
+        <div class="suggested-q" onclick="askSuggested(this)">Why did cost jump to the #1 adoption driver?</div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">About this tool</div>
+        <div style="font-size:11px;color:var(--text-muted);line-height:1.5;">AI responses are generated by Claude with the full survey dataset as context. Treat them as analytical starting points — not authoritative citations.</div>
+      </div>
+    </div>
+  </div>
+</div><!-- /chat -->
+
+</div><!-- /app-body -->
+</div><!-- /oss-root -->
+
+<script is:inline>
+(function() {
+var API_URL = 'https://twilight-lake-14f8.juliastroud15.workers.dev';
+
+function switchTab(btn, name) {
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleCB(btn) {
+  var isCB = document.body.classList.toggle('cb-safe');
+  btn.classList.toggle('active', isCB);
+  document.getElementById('hm-orgsize').innerHTML = '';
+  document.getElementById('hm-industry').innerHTML = '';
+  buildHeatmap('hm-orgsize', challenges, orgsizeData);
+  buildHeatmap('hm-industry', challenges, industryData);
+}
+
+function switchCrosstabSelect(val) {
+  var adoption = document.getElementById("ct-adoption");
+  var challenge = document.getElementById("ct-challenge");
+  var togglesA = document.getElementById("ct-toggles-adoption");
+  var togglesC = document.getElementById("ct-toggles-challenge");
+  var title = document.getElementById("ct-main-title");
+  if (val === "adoption") {
+    adoption.style.display = "block";
+    challenge.style.display = "none";
+    togglesA.style.display = "flex";
+    togglesC.style.display = "none";
+    title.textContent = "Adoption motivators by segment";
+  } else {
+    adoption.style.display = "none";
+    challenge.style.display = "block";
+    togglesA.style.display = "none";
+    togglesC.style.display = "flex";
+    title.textContent = "Challenge severity heatmap";
+  }
+}
+
+function switchCrosstab(btn, section, view) {
+  var card = btn.closest('.chart-card');
+  card.querySelectorAll('.crosstab-view').forEach(function(v){ v.classList.remove('active'); });
+  card.querySelectorAll('.toggle-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById(section + '-' + view).classList.add('active');
+  btn.classList.add('active');
+}
+
+function getHeat(v) {
+  var cb = document.body.classList.contains('cb-safe');
+  if (v >= 65) return cb ? {bg:'rgba(170,68,153,.22)',c:'#AA4499'} : {bg:'rgba(224,112,112,.22)',c:'#E07070'};
+  if (v >= 50) return cb ? {bg:'rgba(204,102,119,.2)',c:'#CC6677'}  : {bg:'rgba(212,149,106,.2)',c:'#D4956A'};
+  if (v >= 36) return cb ? {bg:'rgba(221,204,119,.2)',c:'#BBAA33'}  : {bg:'rgba(201,168,76,.18)',c:'#C9A84C'};
+  if (v >= 24) return cb ? {bg:'rgba(136,204,238,.18)',c:'#2288AA'} : {bg:'rgba(43,168,154,.18)',c:'#2BA89A'};
+  return               cb ? {bg:'rgba(68,170,153,.14)',c:'#44AA99'} : {bg:'rgba(82,183,136,.12)',c:'#52B788'};
+}
+
+function buildHeatmap(tbodyId, rows, data) {
+  var tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  rows.forEach(function(row, ri) {
+    var tr = document.createElement('tr');
+    var tdl = document.createElement('td'); tdl.textContent = row; tr.appendChild(tdl);
+    data[ri].forEach(function(val) {
+      var td = document.createElement('td');
+      var h = getHeat(val);
+      td.innerHTML = '<span class="heat-cell" style="background:' + h.bg + ';color:' + h.c + '">' + val + '%</span>';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+var challenges = ['Security / compliance','Patch currency','EOL software','Skills / talent gaps','License compliance'];
+var orgsizeData = [[38,42,48,55,68],[41,43,46,52,58],[44,46,48,50,54],[39,40,42,45,50],[22,25,30,38,52]];
+var industryData = [[44,68,54,62,34],[38,52,48,46,36],[46,62,58,54,32],[30,44,40,42,28],[22,32,28,30,20]];
+buildHeatmap('hm-orgsize', challenges, orgsizeData);
+buildHeatmap('hm-industry', challenges, industryData);
+
+var SYSTEM = 'You are an expert UX research analyst embedded in an interactive portfolio tool. You have full knowledge of the 2024 State of Open Source Survey (data collected October-November 2023, published by Perforce/OpenLogic, n=2,046). Keep answers concise — 2-3 sentences max for simple questions, up to 5 for complex ones. Be direct and analytical. No filler phrases.\n\nKEY DATA:\nDEMOGRAPHICS: North America 29.5%, Europe 25.9%, Asia 20.4%, Africa 7.8%, Latin America 6.2%, UK 4.4%. Industries: Tech 28%, Education 16.5%, Banking 12.2%, Consulting 8.3%, Gov\'t 4%, Healthcare 2.9%. Org size: Startup 23.7%, <100 21%, 100-499 18.1%, 500-5000 21.5%, 5000+ 15.7%. Roles: Developer/Engineer 30.2%, SysAdmin 14.3%, Manager/Director 10.5%, Architect 6.1%, C-Suite 3.6%.\n\nOSS USAGE CHANGE: Increased significantly 33.5%, Increased 27%, Same 34.1%, Reduced 5.4%. Enterprise (5000+): 39% significant increase. Startups: 21%. C-Suite: 40% said same vs. engineers 68.5% increased (perception gap). Africa/Asia/LatAm highest growth (45-48%).\n\nTOP REASONS: Cost reduction 36.6% (#1, was #9 in 2022), Dev velocity 30.7%, Stable community support 27.6%, Innovation access 26.9%, Reduce vendor lock-in 21.3%, Open standards 20.9%, Modernize stack 20%, Hiring/retention 6.1%. Gov\'t: 51.5% cited cost.\n\nSUPPORT CHALLENGES: Security/compliance 79% (44% very challenging), Patch currency 70%, EOL software 65%, Skills gaps 62%, Lack commercial support 56%, Integration complexity 52%, License compliance 47%.\n\nCROSS-TABS: Security severity increases with org size (startup 38% → enterprise 68%). Finance/healthcare highest security scores. Gov\'t highest EOL. Lock-in reduction more important at enterprise (22% vs 15% startup). Cost motivation highest in gov\'t (51.5%) vs tech (30.5%). North America dropped from 42% to 29.5% of respondents year-over-year — regional signals must account for this sampling shift.';
+
+var history = [];
+
+function sendMessage() {
+  var input = document.getElementById('chatInput');
+  var text = input.value.trim();
+  if (!text) return;
+  addMsg('user', text);
+  input.value = '';
+  document.getElementById('chatSend').disabled = true;
+  history.push({role:'user',content:text});
+  if (history.length > 12) history = history.slice(-12);
+  var thinkId = addThinking();
+  fetch(API_URL, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:SYSTEM,messages:history})
+  })
+  .then(function(r){return r.json();})
+  .then(function(d){
+    removeThinking(thinkId);
+    var reply = (d.content && d.content[0] && d.content[0].text) ? d.content[0].text : 'Unable to generate a response.';
+    addMsg('ai', reply);
+    history.push({role:'assistant',content:reply});
+  })
+  .catch(function(){
+    removeThinking(thinkId);
+    addMsg('ai','Error reaching the AI. Please try again.');
+  })
+  .finally(function(){
+    document.getElementById('chatSend').disabled = false;
+  });
+}
+
+function addMsg(role, text) {
+  var c = document.getElementById('chatMessages');
+  var d = document.createElement('div');
+  d.className = 'message ' + role;
+  d.innerHTML = '<div class="msg-avatar ' + (role==='ai'?'ai':'user-av') + '">' + (role==='ai'?'AI':'You') + '</div><div class="msg-bubble">' + text.replace(/\n/g,'<br>') + '</div>';
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+var tc = 0;
+function addThinking() {
+  var id = 'think-' + (++tc);
+  var c = document.getElementById('chatMessages');
+  var d = document.createElement('div');
+  d.className = 'message ai'; d.id = id;
+  d.innerHTML = '<div class="msg-avatar ai">AI</div><div class="msg-bubble" style="display:flex;align-items:center;gap:6px;"><div class="dot-pulse"><span></span><span></span><span></span></div><span style="font-size:11px;color:var(--text-dim)">Analyzing...</span></div>';
+  c.appendChild(d); c.scrollTop = c.scrollHeight;
+  return id;
+}
+function removeThinking(id){var el=document.getElementById(id);if(el)el.remove();}
+function handleChatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function askSuggested(el){document.getElementById('chatInput').value=el.textContent;sendMessage();}
+
+window.switchTab = switchTab;
+window.toggleCB = toggleCB;
+window.switchCrosstab = switchCrosstab;
+window.switchCrosstabSelect = switchCrosstabSelect;
+window.sendMessage = sendMessage;
+window.handleChatKey = handleChatKey;
+window.askSuggested = askSuggested;
+})();
+</script>
+</div>

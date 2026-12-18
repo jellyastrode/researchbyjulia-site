@@ -1,0 +1,218 @@
+---
+export interface Props {
+  density?: number;
+}
+const { density = 68 } = Astro.props;
+---
+
+<canvas class="signal-field-canvas" data-density={density} aria-hidden="true"></canvas>
+
+<style>
+  .signal-field-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+</style>
+
+<script is:inline>
+  (function initSignalFields() {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canvases = document.querySelectorAll('.signal-field-canvas:not([data-init])');
+
+    canvases.forEach((canvas) => {
+      canvas.setAttribute('data-init', '1');
+      const host = canvas.parentElement;
+      if (!host) return;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const count = Number(canvas.getAttribute('data-density') || 68);
+      const pointer = { x: -9999, y: -9999, active: false };
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let dots = [];
+
+      function seedDots(w, h) {
+        dots = Array.from({ length: count }, () => {
+          const x = Math.random() * w;
+          const y = Math.random() * h;
+          return {
+            x,
+            y,
+            hx: x,
+            hy: y,
+            vx: (Math.random() - 0.5) * 0.28,
+            vy: (Math.random() - 0.5) * 0.28,
+            r: 1.4 + Math.random() * 1.4,
+            baseAlpha: 0.28 + Math.random() * 0.34,
+          };
+        });
+      }
+
+      function syncSize() {
+        const rect = host.getBoundingClientRect();
+        const nextW = Math.round(rect.width);
+        const nextH = Math.round(rect.height);
+        if (nextW < 1 || nextH < 1) return;
+        if (nextW === width && nextH === height) return;
+
+        const prevW = width;
+        const prevH = height;
+        width = nextW;
+        height = nextH;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (dots.length === 0) {
+          seedDots(width, height);
+        } else if (prevW > 0 && prevH > 0) {
+          // Rescale coordinates cleanly instead of stretching bitmap
+          const sx = width / prevW;
+          const sy = height / prevH;
+          for (const d of dots) {
+            d.x *= sx;
+            d.y *= sy;
+            d.hx *= sx;
+            d.hy *= sy;
+          }
+        }
+      }
+
+      function drawFrame(animate) {
+        if (width < 1 || height < 1) return;
+        ctx.clearRect(0, 0, width, height);
+
+        const maxLinkDist = 115;
+        const pointerRadius = 215;
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          let proximity = 0;
+
+          if (animate) {
+            // Gentle ambient drift of home anchor
+            d.hx += d.vx;
+            d.hy += d.vy;
+            if (d.hx < -12) { d.hx = width + 12; d.x = d.hx; }
+            if (d.hx > width + 12) { d.hx = -12; d.x = d.hx; }
+            if (d.hy < -12) { d.hy = height + 12; d.y = d.hy; }
+            if (d.hy > height + 12) { d.hy = -12; d.y = d.hy; }
+
+            let targetX = d.hx;
+            let targetY = d.hy;
+
+            if (pointer.active) {
+              const dx = pointer.x - d.hx;
+              const dy = pointer.y - d.hy;
+              const dist = Math.hypot(dx, dy);
+              if (dist < pointerRadius) {
+                proximity = 1 - dist / pointerRadius;
+                // Smooth magnetic pull toward cursor (caps before clumping)
+                const pull = proximity * 0.38;
+                targetX = d.hx + dx * pull;
+                targetY = d.hy + dy * pull;
+              }
+            }
+
+            // Smooth spring interpolation
+            d.x += (targetX - d.x) * 0.11;
+            d.y += (targetY - d.y) * 0.11;
+          }
+
+          // Faint neighbor constellation links
+          for (let j = i + 1; j < dots.length; j++) {
+            const d2 = dots[j];
+            const dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+            if (dist < maxLinkDist) {
+              const op = (1 - dist / maxLinkDist) * (0.12 + proximity * 0.16);
+              ctx.strokeStyle = `rgba(116, 209, 164, ${op.toFixed(3)})`;
+              ctx.lineWidth = 0.85;
+              ctx.beginPath();
+              ctx.moveTo(d.x, d.y);
+              ctx.lineTo(d2.x, d2.y);
+              ctx.stroke();
+            }
+          }
+
+          // Crisp hairline tether to cursor for closest dots
+          if (pointer.active && proximity > 0.15) {
+            const pOp = proximity * 0.34;
+            ctx.strokeStyle = `rgba(155, 232, 194, ${pOp.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+
+          // Perfectly circular dot (brightens & grows subtly near cursor)
+          const radius = d.r + proximity * 1.15;
+          const alpha = Math.min(0.92, d.baseAlpha + proximity * 0.45);
+          ctx.fillStyle = `rgba(155, 232, 194, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      syncSize();
+
+      // Observe host layout changes (webfonts, async widgets, responsive resize)
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+          syncSize();
+          if (reducedMotion) drawFrame(false);
+        });
+        ro.observe(host);
+      } else {
+        window.addEventListener('resize', syncSize, { passive: true });
+      }
+
+      if (reducedMotion) {
+        drawFrame(false);
+        return;
+      }
+
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          const rect = host.getBoundingClientRect();
+          const inside =
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom;
+          if (inside) {
+            pointer.x = e.clientX - rect.left;
+            pointer.y = e.clientY - rect.top;
+            pointer.active = true;
+          } else {
+            pointer.active = false;
+          }
+        },
+        { passive: true }
+      );
+
+      document.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+
+      function loop() {
+        const paused = host.classList.contains('motion-paused');
+        drawFrame(!paused);
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    });
+  })();
+</script>

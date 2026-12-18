@@ -1,0 +1,503 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PortfolioAssistant from '../components/PortfolioAssistant.astro';
+import OssSurveyArtifact from '../components/OssSurveyArtifact.astro';
+import SignalFieldCanvas from '../components/SignalFieldCanvas.astro';
+
+const studies = (await getCollection('case-studies')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<BaseLayout
+  title="Research by Julia — Julia Stroud, UX Research Leader"
+  description="UX Research Leader with 8+ years of experience in B2B SaaS, Developer Tools, and PLG — specializing in discovery, churn & retention analysis, mixed-methods research, and AI-powered research tooling."
+>
+  <!-- Hero Section -->
+  <section class="home-hero">
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <SignalFieldCanvas density={68} />
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow eyebrow--mint">UX Research Leader · B2B SaaS · Developer Tools · PLG</span>
+        <h1 class="hero-heading">Hi, I’m Julia Stroud.</h1>
+        <p class="hero-lead">
+          I have 8+ years of experience leading strategic research and building the operational
+          infrastructure that makes research scale. I specialize in discovery research, churn and
+          retention analysis, and growth — partnering with Product, Design, Leadership, and GTM
+          teams to turn ambiguous problems into decisions.
+        </p>
+        <p class="hero-body">
+          I work at the intersection of research rigor and emerging AI, including building custom
+          AI-powered research tools that synthesize and surface complex datasets for stakeholders.
+        </p>
+
+        <div class="hero-cta-row">
+          <a
+            href="/s/Julia-Stroud-Resume-2026.pdf"
+            class="btn-petal btn-petal--white"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Download Resume
+          </a>
+          <a href="#case-studies" class="btn-petal btn-petal--ghost-light">
+            Explore Case Studies <span class="btn-arrow btn-arrow--down" aria-hidden="true">↓</span>
+          </a>
+          <div class="hero-socials">
+            <a
+              href="https://www.linkedin.com/in/julia-stroud-uxr/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hero-icon-btn"
+              aria-label="LinkedIn"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/>
+              </svg>
+            </a>
+            <a
+              href="mailto:juliastroud.ux@gmail.com"
+              class="hero-icon-btn"
+              aria-label="Email Julia"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <polyline points="3 7 12 13 21 7"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-widget">
+        <PortfolioAssistant />
+      </div>
+    </div>
+  </section>
+
+  <!-- Case Studies Section -->
+  <section id="case-studies" class="studies-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Selected Work</span>
+        <h2>Past Work Case Studies</h2>
+        <p class="section-sub">
+          End-to-end mixed-methods studies spanning longitudinal churn analysis, 0→1 product
+          launches, funnel diagnostics, and platform-wide UX measurement.
+        </p>
+      </div>
+
+      <div class="studies-list">
+        {studies.map((study, idx) => (
+          <article
+            class={`study-row ${idx % 2 === 1 ? 'study-row--reverse' : ''}`}
+            data-reveal
+            style={`--reveal-delay: ${Math.min(idx * 70, 210)}ms;`}
+          >
+            <div class="study-media">
+              <img src={study.data.thumbnail} alt={study.data.cardTitle} loading="lazy" />
+            </div>
+
+            <div class="study-content">
+              <span class="eyebrow">{study.data.company} · {study.data.duration}</span>
+              <h3 class="study-title">
+                <a href={`/${study.data.slug}`} class="study-card-link">
+                  <span class="title-underline">{study.data.cardTitle}</span>
+                </a>
+              </h3>
+              <p class="study-summary">{study.data.cardSummary}</p>
+
+              <!-- Compact Headline Impact Preview -->
+              <div class="study-kpis">
+                {study.data.kpis.slice(0, 2).map((k) => (
+                  <div class="study-kpi-chip">
+                    <span class="chip-val" data-countup={k.value}>{k.value}</span>
+                    <span class="chip-lbl">{k.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              <ul class="method-pills">
+                {study.data.methods.slice(0, 4).map((m) => (
+                  <li class="method-pill">{m}</li>
+                ))}
+              </ul>
+
+              <div class="study-cta" aria-hidden="true">
+                <span class="read-study-link">
+                  Read Case Study <span class="cta-arrow">→</span>
+                </span>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Research Artifact Section -->
+  <section id="research-artifact" class="artifact-section">
+    <div class="container">
+      <div class="artifact-intro">
+        <span class="eyebrow">Interactive Research Prototype</span>
+        <h2>AI-Powered Interactive Research Artifact</h2>
+        <p>
+          I created this tool to demonstrate how I translate complex survey data into layered,
+          queryable insights — the same analytical approach I apply to mixed-methods research at
+          Sonar. Built with Claude as a development partner using the 2024 State of Open Source
+          Survey (n=2,046). Browse through the tabs to see key insights and cross-tab analyses, or
+          use the AI Chat tab to ask your own questions of the data directly.
+        </p>
+      </div>
+
+      <div class="artifact-frame" data-reveal>
+        <OssSurveyArtifact />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .home-hero {
+    position: relative;
+    background: #0E1F16;
+    color: var(--white);
+    padding: clamp(3.25rem, 6vw, 5.25rem) 0 clamp(4rem, 7vw, 6rem);
+    overflow: hidden;
+  }
+
+  .hero-backdrop {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(125deg, rgba(13, 26, 18, 0.76) 0%, rgba(28, 66, 49, 0.72) 55%, rgba(13, 26, 18, 0.86) 100%),
+      url('/images/27-blurry-cover.jpg');
+    background-size: cover;
+    background-position: center 22%;
+    transform: scaleX(-1);
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    align-items: center;
+  }
+
+  .hero-heading {
+    color: var(--mint);
+    font-size: clamp(2.7rem, 5.4vw, 4.2rem);
+    font-weight: 500;
+    line-height: 1.06;
+    margin-bottom: 1.15rem;
+  }
+
+  .hero-lead {
+    font-size: 1.07rem;
+    line-height: 1.72;
+    color: var(--mint-soft);
+    margin-bottom: 1rem;
+  }
+
+  .hero-body {
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: rgba(232, 245, 238, 0.84);
+    margin-bottom: 1.85rem;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .hero-socials {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: 0.25rem;
+  }
+
+  .hero-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: var(--mint-soft);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(13, 26, 18, 0.45);
+    transition: all 0.18s var(--ease);
+  }
+
+  .hero-icon-btn:hover {
+    color: var(--white);
+    border-color: var(--mint);
+    background: rgba(82, 183, 136, 0.18);
+  }
+
+  .hero-widget {
+    width: 100%;
+  }
+
+  /* Case Studies */
+  .studies-section {
+    background: var(--page-bg);
+    padding: clamp(4rem, 7vw, 6rem) 0;
+  }
+
+  .section-header {
+    max-width: 680px;
+    margin-bottom: clamp(2.5rem, 5vw, 3.75rem);
+  }
+
+  .section-header h2 {
+    margin-bottom: 0.5rem;
+  }
+
+  .section-sub {
+    color: var(--ink-secondary);
+    font-size: 1.02rem;
+    margin: 0;
+  }
+
+  .studies-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .study-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3.25rem);
+    align-items: center;
+    padding: clamp(1.4rem, 2.8vw, 2.25rem);
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--stone);
+    background: var(--white);
+    cursor: pointer;
+    transition: background-color 0.24s var(--ease), border-color 0.24s var(--ease), box-shadow 0.26s var(--ease), transform 0.24s var(--ease);
+  }
+
+  .study-row:hover,
+  .study-row:focus-within {
+    background: #E4F2EA;
+    border-color: var(--mint);
+    box-shadow: 0 14px 36px rgba(13, 26, 18, 0.09);
+    transform: translateY(-3px);
+  }
+
+  .study-row:focus-within {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
+  }
+
+  .study-row--reverse .study-media {
+    order: 2;
+  }
+
+  .study-media {
+    display: block;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--stone-border);
+    background: var(--stone-light);
+    aspect-ratio: 16 / 10;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.24s var(--ease);
+  }
+
+  .study-row:hover .study-media {
+    border-color: var(--forest);
+  }
+
+  .study-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left center;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .study-row:hover .study-media img {
+    transform: scale(1.035);
+  }
+
+  .study-title {
+    margin-bottom: 0.55rem;
+    font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  }
+
+  /* Stretched-link pattern: entire card is one clean accessible click target */
+  .study-card-link {
+    color: var(--ink);
+    text-decoration: none;
+    outline: none;
+  }
+
+  .study-card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radius-lg);
+  }
+
+  .title-underline {
+    background-image: linear-gradient(var(--mint), var(--mint));
+    background-size: 0% 2.5px;
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    padding-bottom: 2px;
+    transition: background-size 0.28s var(--ease), color 0.22s var(--ease);
+  }
+
+  .study-row:hover .title-underline,
+  .study-row:focus-within .title-underline {
+    background-size: 100% 2.5px;
+    color: var(--forest-deep);
+  }
+
+  .study-summary {
+    color: var(--ink-secondary);
+    margin-bottom: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .study-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .study-kpi-chip {
+    background: var(--stone-light);
+    border: 1px solid var(--stone-border);
+    border-left: 3px solid var(--forest);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.65rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    transition: background-color 0.24s var(--ease), border-left-color 0.24s var(--ease);
+  }
+
+  .study-row:hover .study-kpi-chip,
+  .study-row:focus-within .study-kpi-chip {
+    background: var(--white);
+    border-left-color: var(--mint);
+  }
+
+  .study-row :global(.method-pill) {
+    transition: background-color 0.24s var(--ease), border-color 0.24s var(--ease);
+  }
+
+  .study-row:hover :global(.method-pill),
+  .study-row:focus-within :global(.method-pill) {
+    background: var(--white);
+    border-color: var(--stone-border);
+  }
+
+  .chip-val {
+    font-family: var(--font-display);
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--forest-deep);
+    line-height: 1.1;
+  }
+
+  .chip-lbl {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--ink-muted);
+  }
+
+  .study-cta {
+    margin-top: 1.25rem;
+  }
+
+  .read-study-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--forest);
+    padding: 0.42rem 0.9rem;
+    margin-left: -0.9rem;
+    border-radius: var(--radius-petal);
+    transition: background-color 0.22s var(--ease), color 0.22s var(--ease);
+  }
+
+  .cta-arrow {
+    display: inline-block;
+    transition: transform 0.22s var(--ease);
+  }
+
+  .study-row:hover .read-study-link,
+  .study-row:focus-within .read-study-link {
+    background: var(--forest);
+    color: var(--white);
+  }
+
+  .study-row:hover .cta-arrow,
+  .study-row:focus-within .cta-arrow {
+    transform: translateX(5px);
+  }
+
+  /* Interactive Research Artifact Section */
+  .artifact-section {
+    background: var(--stone);
+    padding: clamp(4rem, 7vw, 6rem) 0;
+    border-top: 1px solid var(--stone-border);
+  }
+
+  .artifact-intro {
+    max-width: 780px;
+    margin: 0 auto 2.25rem;
+    text-align: center;
+  }
+
+  .artifact-intro h2 {
+    margin-bottom: 0.65rem;
+  }
+
+  .artifact-intro p {
+    color: var(--ink-secondary);
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  .artifact-frame {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid,
+    .study-row {
+      grid-template-columns: 1fr;
+    }
+    .study-row--reverse .study-media {
+      order: 0;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .study-kpis {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

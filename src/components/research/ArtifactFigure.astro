@@ -1,0 +1,82 @@
+---
+export interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+---
+
+<figure class="artifact-figure">
+  <button
+    type="button"
+    class="artifact-trigger"
+    data-lightbox-src={src}
+    data-lightbox-alt={alt}
+    data-lightbox-caption={caption || alt}
+    aria-label={`Expand image: ${alt}`}
+  >
+    <img src={src} alt={alt} loading="lazy" />
+    <span class="zoom-badge" aria-hidden="true">Zoom ↗</span>
+  </button>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .artifact-figure {
+    margin: 1.9rem 0 2.2rem;
+  }
+
+  .artifact-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: var(--stone-light);
+    border: 1px solid var(--stone-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: zoom-in;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+
+  .artifact-trigger:hover {
+    border-color: var(--forest);
+    box-shadow: var(--shadow-md);
+  }
+
+  .artifact-trigger img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .zoom-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    background: rgba(13, 26, 18, 0.84);
+    color: var(--mint-soft);
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid rgba(82, 183, 136, 0.35);
+    opacity: 0.9;
+    transition: opacity 0.18s var(--ease);
+  }
+
+  .artifact-trigger:hover .zoom-badge {
+    opacity: 1;
+    color: var(--white);
+  }
+
+  .artifact-figure figcaption {
+    margin-top: 0.65rem;
+    font-size: 0.87rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+</style>
